@@ -326,3 +326,26 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 });
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    const music = document.getElementById("weddingMusic");
+
+    music.volume = 0.4;
+
+    // Attempt to play automatically when the website opens
+    music.play().catch(() => {
+        // If autoplay is blocked, start playing after the
+        // visitor's first interaction anywhere on the page.
+        const startMusic = () => {
+            music.play().catch(() => {});
+            document.removeEventListener("click", startMusic);
+            document.removeEventListener("touchstart", startMusic);
+            document.removeEventListener("keydown", startMusic);
+        };
+
+        document.addEventListener("click", startMusic);
+        document.addEventListener("touchstart", startMusic);
+        document.addEventListener("keydown", startMusic);
+    });
+});
