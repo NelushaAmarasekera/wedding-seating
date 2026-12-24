@@ -259,6 +259,10 @@ function findGuest() {
       ${cards}
     </div>
 
+    <p class="message">
+      We are so grateful you're here to celebrate this chapter with us.
+    </p>
+
     <p class="message seating-message">
       Here is the seating plan so you can see where everyone is seated.
     </p>
@@ -288,6 +292,10 @@ function displayGuest(guest) {
 
     <p class="message">
       We are so grateful you're here to celebrate this chapter with us.
+    </p>
+
+    <p class="message seating-message">
+      Here is the seating plan so you can see where everyone is seated.
     </p>
 
     <img
