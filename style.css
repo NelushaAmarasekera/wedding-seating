@@ -172,14 +172,14 @@ button:hover{
 
 /* Floorplan */
 
-.floorplan {
-  display: block;
-  width: 100%;
-  max-width: 650px;
-  max-height: 70vh;
-  height: auto;
-  object-fit: contain;
-  margin: 25px auto;
+#result img.floorplan {
+  display: block !important;
+  width: 100% !important;
+  max-width: 450px !important;
+  height: 350px !important;
+  max-height: 65vh !important;
+  object-fit: contain !important;
+  margin: 25px auto !important;
   border-radius: 8px;
 }
 
