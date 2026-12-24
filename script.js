@@ -219,7 +219,6 @@ function findGuest() {
   // Find all guests matching the search
   const matches = guests.filter(guest => {
     const guestName = normaliseName(guest[0]);
-
     return guestName.includes(search);
   });
 
@@ -251,6 +250,7 @@ function findGuest() {
     <h2>Guests Found</h2>
 
     <p class="message">
+      We are so grateful to have you celebrating this special day with us.
       We found ${matches.length} matching entries for
       "<strong>${escapeHTML(searchInput.value.trim())}</strong>".
     </p>
@@ -259,12 +259,8 @@ function findGuest() {
       ${cards}
     </div>
 
-    <p class="message">
-      We are so grateful you're here to celebrate this chapter with us.
-    </p>
-
     <p class="message seating-message">
-      Here is the seating plan so you can see where everyone is seated.
+      Here is the table layout to help you find your seats.
     </p>
 
     <img
@@ -291,11 +287,11 @@ function displayGuest(guest) {
     <h1>${guest[1]}</h1>
 
     <p class="message">
-      We are so grateful you're here to celebrate this chapter with us.
+      We are so grateful you're here to celebrate this special day with us.
     </p>
 
     <p class="message seating-message">
-      Here is the seating plan so you can see where everyone is seated.
+      Here is the table layout to help you find your seat.
     </p>
 
     <img
