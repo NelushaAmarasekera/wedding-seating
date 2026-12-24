@@ -250,7 +250,10 @@ function findGuest() {
     <h2>Guests Found</h2>
 
     <p class="message">
-      We are so grateful to have you celebrating this special day with us.
+      We are so grateful you're here to celebrate this chapter with us.
+    </p>
+
+    <p class="message">
       We found ${matches.length} matching entries for
       "<strong>${escapeHTML(searchInput.value.trim())}</strong>".
     </p>
@@ -287,7 +290,7 @@ function displayGuest(guest) {
     <h1>${guest[1]}</h1>
 
     <p class="message">
-      We are so grateful you're here to celebrate this special day with us.
+      We are so grateful you're here to celebrate this chapter with us.
     </p>
 
     <p class="message seating-message">
