@@ -1,5 +1,11 @@
 
+
+// ==========================================
+// WEDDING GUEST LIST - NELUSHA & ASHAN
+// ==========================================
+
 const guests = [
+
   // TABLE 1
   { name: "Mr. Sanath Amarasekera", table: 1 },
   { name: "Mrs. Priyangani Amarasekera", table: 1 },
@@ -52,7 +58,7 @@ const guests = [
   { name: "Mrs. Anoma Rathnayake", table: 5 },
   { name: "Mr. Pemaratne", table: 5 },
   { name: "Mrs. Pathmini Chandralatha", table: 5 },
-  { name: "Mr. Percy Perera", table: 5 },
+  { name: "Seeya", table: 5 },
   { name: "Mr. Ruwan Attanayake", table: 5 },
   { name: "Miss. Ovini Attanayake", table: 5 },
   { name: "Mrs. Thushari Attanayake", table: 5 },
@@ -69,7 +75,7 @@ const guests = [
   { name: "Mrs. Geethanjali Harischandra", table: 6 },
   { name: "Mrs. Manel Senanayake", table: 6 },
   { name: "Mrs. Surangi Jayaranjan", table: 6 },
-  { name: "Mrs. Leelawathi", table: 6 },
+  { name: "Achchamma", table: 6 },
 
   // TABLE 7
   { name: "Mrs. Binuri Karapitiya", table: 7 },
@@ -183,21 +189,57 @@ const guests = [
   { name: "Sounding Crew", table: 16 },
   { name: "J's Dreams", table: 16 },
   { name: "J's Dreams", table: 16 }
+
 ];
 
 
+// ==========================================
+// SEARCH NORMALISATION
+// ==========================================
+
+function normaliseName(value) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+
+// ==========================================
+// SAFE HTML DISPLAY
+// ==========================================
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
+
+
+// ==========================================
+// MAIN SEARCH FUNCTION
+// ==========================================
+
 function findGuest() {
 
-  const search = document
-    .getElementById("searchName")
-    .value
-    .trim()
-    .toLowerCase();
-
+  const searchInput = document.getElementById("searchName");
   const result = document.getElementById("result");
 
-  // Empty search
-  if (search === "") {
+  if (!searchInput || !result) {
+    console.error("Search input or result container is missing.");
+    return;
+  }
+
+  const search = normaliseName(searchInput.value);
+
+  if (!search) {
     result.innerHTML = `
       <h3>Please enter a name</h3>
       <p>Enter your first name, last name, or full name to find your table.</p>
@@ -205,70 +247,82 @@ function findGuest() {
     return;
   }
 
-  // Search by first name, last name, OR full name
-  const matches = guests.filter(guest => {
-    const fullName = `${guest.firstName} ${guest.lastName}`.toLowerCase();
+  // Split the search into individual words.
+  const searchWords = search.split(" ");
 
-    return (
-      fullName === search ||
-      guest.firstName.toLowerCase() === search ||
-      guest.lastName.toLowerCase() === search
+  // Match every entered word against the guest's name.
+  // This allows searches such as:
+  // "Ashan"
+  // "Senanayake"
+  // "Ashan Senanayake"
+  // "Mr Ashan"
+  // "Amarasekera"
+
+  const matches = guests.filter(guest => {
+
+    const guestName = normaliseName(guest.name);
+    const guestWords = guestName.split(" ");
+
+    return searchWords.every(searchWord =>
+      guestWords.some(guestWord =>
+        guestWord.startsWith(searchWord)
+      )
     );
+
   });
 
-  // No match
+  // No results found
   if (matches.length === 0) {
+
     result.innerHTML = `
       <h3>We couldn't find that name</h3>
       <p>Please check the spelling and try again.</p>
     `;
+
     return;
   }
 
-  // ONE guest found
+  // One result: display personalised welcome screen
   if (matches.length === 1) {
-    const guest = matches[0];
 
-    result.innerHTML = `
-      <h2>Welcome, ${guest.firstName} ${guest.lastName}</h2>
-
-      <p class="table-label">Your table is</p>
-
-      <h1>${guest.table}</h1>
-
-      <p class="message">
-        We are so grateful you're here to celebrate this chapter with us.
-      </p>
-
-      <img
-        src="layout.png"
-        alt="Wedding Floor Plan"
-        class="layout"
-      >
-    `;
-
+    displayGuest(matches[0]);
     return;
+
   }
 
-  // MULTIPLE guests found
+  // Multiple results: sort by table number
   matches.sort((a, b) => a.table - b.table);
 
   let guestCards = "";
 
   matches.forEach(guest => {
+
     guestCards += `
       <div class="guest-card">
-        <div class="guest-name">${guest.firstName} ${guest.lastName}</div>
-        <div class="guest-table">Table ${guest.table}</div>
+
+        <div class="guest-details">
+          <div class="guest-name">
+            ${escapeHTML(guest.name)}
+          </div>
+        </div>
+
+        <div class="guest-table">
+          Table ${guest.table}
+        </div>
+
       </div>
     `;
+
   });
 
+  // Display guest list and seating layout
   result.innerHTML = `
+
     <h2>Guests Found</h2>
 
     <p class="message">
-      We found ${matches.length} guests matching "<strong>${search}</strong>".
+      We found ${matches.length} matching entries for
+      "<strong>${escapeHTML(searchInput.value.trim())}</strong>".
     </p>
 
     <div class="guest-list">
@@ -280,9 +334,53 @@ function findGuest() {
     </p>
 
     <img
-      src="layout.png"
-      alt="Wedding Floor Plan"
-      class="layout"
+      src="./layout.png"
+      alt="Wedding Seating Layout"
+      class="floorplan"
+      onerror="this.outerHTML='<p class=&quot;message&quot;>The seating layout could not be loaded. Please check that layout.png is uploaded to the repository.</p>'"
     >
+
   `;
+
 }
+
+
+// ==========================================
+// INDIVIDUAL GUEST WELCOME SCREEN
+// ==========================================
+
+function displayGuest(guest) {
+
+  const result = document.getElementById("result");
+
+  result.innerHTML = `
+
+    <h2>Welcome, ${escapeHTML(guest.name)}</h2>
+
+    <p class="table-label">
+      Your table is
+    </p>
+
+    <h1>${guest.table}</h1>
+
+    <p class="message">
+      We are so grateful you're here to celebrate this chapter with us.
+    </p>
+
+    <img
+      src="./layout.png"
+      alt="Wedding Seating Layout"
+      class="floorplan"
+      onerror="this.outerHTML='<p class=&quot;message&quot;>The seating layout could not be loaded. Please check that layout.png is uploaded to the repository.</p>'"
+    >
+
+  `;
+
+}
+
+
+// ==========================================
+// MAKE FUNCTION AVAILABLE TO HTML BUTTON
+// ==========================================
+
+window.findGuest = findGuest;
