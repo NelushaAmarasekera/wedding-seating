@@ -328,24 +328,39 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 
-document.addEventListener("DOMContentLoaded", function () {
+function setupWeddingMusic() {
     const music = document.getElementById("weddingMusic");
+
+    if (!music) {
+        console.error("Wedding music audio element not found.");
+        return;
+    }
 
     music.volume = 0.4;
 
-    // Attempt to play automatically when the website opens
-    music.play().catch(() => {
-        // If autoplay is blocked, start playing after the
-        // visitor's first interaction anywhere on the page.
-        const startMusic = () => {
-            music.play().catch(() => {});
-            document.removeEventListener("click", startMusic);
-            document.removeEventListener("touchstart", startMusic);
-            document.removeEventListener("keydown", startMusic);
-        };
+    const startMusic = () => {
+        music.play()
+            .then(() => {
+                document.removeEventListener("click", startMusic);
+                document.removeEventListener("touchstart", startMusic);
+                document.removeEventListener("keydown", startMusic);
+            })
+            .catch(error => {
+                console.log("Music playback failed:", error);
+            });
+    };
 
-        document.addEventListener("click", startMusic);
-        document.addEventListener("touchstart", startMusic);
-        document.addEventListener("keydown", startMusic);
-    });
-});
+    // Register interaction listeners first.
+    document.addEventListener("click", startMusic);
+    document.addEventListener("touchstart", startMusic);
+    document.addEventListener("keydown", startMusic);
+
+    // Then attempt autoplay.
+    startMusic();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupWeddingMusic);
+} else {
+    setupWeddingMusic();
+}
