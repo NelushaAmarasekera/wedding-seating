@@ -336,7 +336,7 @@ function setupWeddingMusic() {
         return;
     }
 
-    music.volume = 0.4;
+    music.volume = 0.2;
 
     const startMusic = () => {
         music.play()
