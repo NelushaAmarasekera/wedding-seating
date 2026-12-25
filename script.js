@@ -328,6 +328,7 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 
+
 function setupWeddingMusic() {
     const music = document.getElementById("weddingMusic");
 
@@ -355,8 +356,20 @@ function setupWeddingMusic() {
     document.addEventListener("touchstart", startMusic);
     document.addEventListener("keydown", startMusic);
 
-    // Then attempt autoplay.
+    // Attempt autoplay when the website opens.
     startMusic();
+
+    // Pause music when the visitor leaves the tab.
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+            music.pause();
+        } else {
+            // Resume music when the visitor returns.
+            music.play().catch(error => {
+                console.log("Music could not resume:", error);
+            });
+        }
+    });
 }
 
 if (document.readyState === "loading") {
